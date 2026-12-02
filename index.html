@@ -97,7 +97,7 @@
 <body>
 
 <div class="terminal">
-    <h2>Was steht auf dem Zettel?</h2>
+    <h2>Was möchte ich dir sagen?</h2>
     <p>Bitte L&ouml;sung eingeben:</p>
     <input type="text" id="codeEingabe" placeholder="Antwort hier eintippen...">
     <br>
@@ -109,7 +109,9 @@
     <div id="geheimBereich">
         <h3> Korrekt! <h3>
         <p>
-            Richtige Antwort, morgen bekommst du den n&auml;chsten Hinweis.
+            HILFE!!! 
+Hase, du hast es gefunden. Die Nachricht stammt von mir. Ich habe sie dir in den Koffer gelegt, bevor ich losmusste - falls ich dir nicht mehr direkt schreiben kann.
+Ich kann dir noch nicht sagen, wo ich bin. Schaue ganz unten im Koffer auf den Zettel Dort ist der nächste Hinweis versteckt!
         </p>
     </div>
 </div>
@@ -125,7 +127,7 @@
 
     function pruefeCode() {
         // HIER DEINEN GEHEIMEN CODE EINTRAGEN:
-        const richtigerCode = "Ich bin nicht allein";
+        const richtigerCode = "Hilfe";
         
         const eingabe = document.getElementById("codeEingabe").value.trim();
         const fehlerMeldung = document.getElementById("fehlerMeldung");
