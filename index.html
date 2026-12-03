@@ -97,8 +97,8 @@
 <body>
 
 <div class="terminal">
-    <h2>Was möchte ich dir sagen?</h2>
-    <p> Was steht dort am Anfang?</p>
+    <h2>Welcher Ort ist gesucht?</h2>
+    <p> Bitte Antwort eingeben:</p>
     <input type="text" id="codeEingabe" placeholder="Antwort hier eintippen...">
     <br>
     <button onclick="pruefeCode()">Antwort pr&uuml;fen</button>
@@ -109,9 +109,7 @@
     <div id="geheimBereich">
         <h3> Korrekt!! <h3>
         <p>
-            HILFE!!! 
-Hase, du hast es gefunden. Die Nachricht stammt von mir. Ich habe sie dir in den Koffer gelegt, bevor ich losmusste - falls ich dir nicht mehr direkt schreiben kann.
-Ich kann dir noch nicht sagen, wo ich bin. Schaue ganz unten im Koffer auf den Zettel. Dort ist der nächste Hinweis versteckt!
+            Begib dich nun auf die Reise zum Gewächshaus und sei gespannt, was dich dort erwartet.
         </p>
     </div>
 </div>
@@ -127,7 +125,7 @@ Ich kann dir noch nicht sagen, wo ich bin. Schaue ganz unten im Koffer auf den Z
 
     function pruefeCode() {
         // HIER DEINEN GEHEIMEN CODE EINTRAGEN:
-        const richtigerCode = "Hilfe";
+        const richtigerCode = "Gewächshaus";
         
         const eingabe = document.getElementById("codeEingabe").value.trim();
         const fehlerMeldung = document.getElementById("fehlerMeldung");
