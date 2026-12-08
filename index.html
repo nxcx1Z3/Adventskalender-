@@ -1,365 +1,160 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101a16">
-  <title>Die Kiste im Gewächshaus</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --ink: #edf2e8;
-      --muted: #b6c1b2;
-      --forest: #101a16;
-      --panel: #1b2922;
-      --panel-2: #22342a;
-      --line: #405447;
-      --gold: #d7b878;
-      --gold-dark: #9c7841;
-      --error: #ff9a87;
-      --success: #b9e8bd;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(ellipse at 50% -15%, #34483a 0, transparent 50%),
-        var(--forest);
-      color: var(--ink);
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      display: grid;
-      place-items: center;
-      padding: 28px 16px;
-    }
-    .page { width: min(100%, 980px); }
-    .topline {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--gold);
-      text-transform: uppercase;
-      letter-spacing: .16em;
-      font-size: .73rem;
-      font-weight: 750;
-      margin: 0 0 12px 2px;
-    }
-    .topline::before { content: ""; width: 25px; height: 1px; background: var(--gold); }
-    h1 {
-      margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
-      font-weight: 500;
-      font-size: clamp(2rem, 5vw, 3.35rem);
-      letter-spacing: -.025em;
-      line-height: 1.05;
-    }
-    .intro {
-      color: var(--muted);
-      line-height: 1.65;
-      max-width: 700px;
-      margin: 14px 0 22px;
-      font-size: 1rem;
-    }
-    .scene-wrap {
-      position: relative;
-      overflow: hidden;
-      border: 1px solid #536456;
-      border-radius: 18px;
-      background: #d9e3d8;
-      box-shadow: 0 24px 70px #0008, 0 0 0 5px #ffffff08;
-      isolation: isolate;
-    }
-    .scene-wrap svg { display: block; width: 100%; height: auto; }
-    .scene-caption {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      color: #b9c5b8;
-      font-size: .82rem;
-      margin: 12px 3px 0;
-    }
-    .scene-caption span:last-child { color: var(--gold); }
-    .box-hit {
-      position: absolute;
-      left: 80.4%;
-      top: 69.5%;
-      width: 14.5%;
-      height: 21%;
-      border: 0;
-      padding: 0;
-      border-radius: 12px;
-      background: transparent;
-      cursor: pointer;
-      z-index: 2;
-    }
-    .box-hit:hover { background: #ffffff10; box-shadow: inset 0 0 0 2px #f1d89b99; }
-    .box-hit:focus-visible { outline: 3px solid #fff1bd; outline-offset: 3px; }
-    .tap-hint {
-      position: absolute;
-      right: 3%;
-      bottom: 4%;
-      padding: 7px 10px;
-      border-radius: 999px;
-      background: #101a16d9;
-      color: #f4e3b6;
-      font-size: .76rem;
-      pointer-events: none;
-      z-index: 3;
-      border: 1px solid #ffffff24;
-    }
-    .backdrop[hidden] { display: none; }
-    .backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      display: grid;
-      place-items: center;
-      padding: 18px;
-      background: #06100bd9;
-      backdrop-filter: blur(7px);
-    }
-    .dialog {
-      width: min(100%, 430px);
-      position: relative;
-      padding: 28px;
-      border-radius: 18px;
-      border: 1px solid #64755f;
-      background: linear-gradient(160deg, #293a2d, #17241d 72%);
-      box-shadow: 0 28px 90px #000a;
-      animation: openBox .28s cubic-bezier(.2,.8,.2,1) both;
-      text-align: center;
-    }
-    @keyframes openBox {
-      from { opacity: 0; transform: scale(.78) translateY(14px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; scroll-behavior: auto !important; }
-    }
-    .close {
-      position: absolute;
-      top: 12px;
-      right: 13px;
-      width: 38px;
-      height: 38px;
-      border: 1px solid #ffffff25;
-      border-radius: 50%;
-      background: #ffffff0b;
-      color: var(--ink);
-      font-size: 1.35rem;
-      line-height: 1;
-      cursor: pointer;
-    }
-    .close:hover { background: #ffffff1a; }
-    .close:focus-visible, .submit:focus-visible, input:focus-visible { outline: 3px solid #f1d89b; outline-offset: 3px; }
-    .box-large { width: 112px; height: 82px; margin: 2px auto 16px; }
-    .dialog h2 {
-      margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.8rem;
-      font-weight: 500;
-    }
-    .dialog p { color: #c5d0c0; line-height: 1.5; margin: 9px 0 18px; }
-    label { display: block; text-align: left; font-size: .88rem; color: #e1e8dc; margin: 0 0 8px; }
-    input {
-      display: block;
-      width: 100%;
-      min-height: 52px;
-      border-radius: 10px;
-      border: 1px solid #64755f;
-      background: #0e1712;
-      color: white;
-      text-align: center;
-      letter-spacing: .35em;
-      font: 700 1.35rem ui-monospace, SFMono-Regular, Menlo, monospace;
-      padding: 10px 14px;
-    }
-    input::placeholder { color: #6e7c70; letter-spacing: .15em; font-size: .92rem; }
-    .submit {
-      margin-top: 12px;
-      width: 100%;
-      min-height: 50px;
-      border: 1px solid #ead29a;
-      border-radius: 10px;
-      background: var(--gold);
-      color: #1d2119;
-      font: 750 1rem ui-sans-serif, system-ui, sans-serif;
-      cursor: pointer;
-      transition: background .16s ease, transform .16s ease;
-    }
-    .submit:hover { background: #ebd49b; transform: translateY(-1px); }
-    #feedback { min-height: 1.5em; margin: 14px 0 0; font-weight: 700; }
-    #feedback.error { color: var(--error); }
-    #feedback.success { color: var(--success); }
-    .unlocked .box-large { animation: clickOpen .48s ease both; }
-    @keyframes clickOpen { 45% { transform: rotate(-5deg) scale(1.08); } 100% { transform: rotate(0) scale(1); } }
-    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-    @media (max-width: 600px) {
-      body { padding: 22px 12px; }
-      .scene-wrap { border-radius: 12px; }
-      .scene-caption { font-size: .72rem; }
-      .box-hit { left: 79%; top: 68%; width: 17%; height: 24%; }
-      .dialog { padding: 25px 20px; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sicherheitsabfrage</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+            background-color: #121212;
+            color: #e0e0e0;
+            box-sizing: border-box;
+        }
+        .terminal {
+            background-color: #1e1e1e;
+            border: 2px solid #333;
+            padding: 30px 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            text-align: center;
+            width: 100%;
+            max-width: 420px;
+        }
+        h2 {
+            margin-top: 0;
+            font-size: 22px;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+        }
+        input {
+            width: 85%;
+            padding: 14px;
+            font-size: 18px;
+            text-align: center;
+            border: 2px solid #444;
+            border-radius: 8px;
+            background-color: #2b2b2b;
+            color: #ffffff;
+            margin-bottom: 15px;
+            outline: none;
+            font-family: inherit;
+        }
+        input:focus {
+            border-color: #00d2ff;
+        }
+        button {
+            width: 92%;
+            padding: 14px;
+            font-size: 18px;
+            font-weight: bold;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        button:active {
+            background-color: #0056b3;
+        }
+        #fehlerMeldung {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff5252;
+        }
+        #geheimBereich {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #162b1c;
+            border: 2px solid #4caf50;
+            border-radius: 10px;
+            text-align: left;
+            line-height: 1.5;
+        }
+        #geheimBereich h3 {
+            margin-top: 0;
+            color: #4caf50;
+            font-size: 19px;
+            text-align: center;
+        }
+        #geheimBereich img {
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+    </style>
 </head>
 <body>
-  <main class="page">
-    <p class="topline">Die nächste Spur</p>
-    <h1>Die Kiste im Gewächshaus</h1>
-    <p class="intro">Nun bist du im Gewächshaus angekommen. Suche nun nach dem nächsten Hinweis! </p>
 
-    <section class="scene-wrap" aria-label="Illustration eines winterlichen Gewächshauses mit Gemüsebeet und verschlossener Kiste">
-      <img id="generatedPhoto" class="generated-photo" alt="Generiertes Gewächshaus mit reifer Ernte und verschlossener Box" style="display:block;width:100%;height:auto">
-      <script>
-        const embeddedImage = [
-          "UklGRoQfAABXRUJQVlA4IHgfAADwowCdASo/AdUAPyV6rFSuJ6QjOLu8ucAkiWYAyjUdq0TSanjyG9V9SH9z3kPOmvaXghsib70rqzN/Y86Hcj+w/6/nBb16zjeeePmLQxoj8BvcJ3E9MGYqrOXocbtMDMvaAVDOQiHEGhZsbvQaXoIsC3BAtQJj+KldmLIFEjJQJ3e/dEKN47WjHi+fLnn80nXvhojActLrlEehshzORPPs9o9MTEdsLtdgoRXDFR0WcdwdKBQPaK1xCjCX+OX9T12+iQMdzqZpoBom85WJeRqP7dagj27SU/YPDGCFn3CObpFSLz+BERt1sB2RE8w0z8gsN+5gl0pH5k+LtZvG2aSl33W74GkUbA7Reg3OPD8gxKTbF1GPcQjph6R3QZ3vEhxO5F38T0eMhq0cGDumYo+URsy7UVQlrRG81r5l6jT1ZFT5V6pyq92DZdlAd3yH920zuuBe/da1UWviWxOUn3QxVEODMuwC6ROc0jgEOJFUO59biw1cwhfpoOo4154Kkmj1vzF3mhJriOFfJ3EU9yaNFEdofee0cVkigh903ZgDXH4Bmg+31C1c7VYLfzGzcl3uv8a61RQMJEVe1NmjWIvhCy38NqbLhO+87NXpAZ8h/YxxwI42cW1vjA1ovFeceMY9bv+iZiO7K6oh9g5/pedGh0Ty6Pst2+ELqILC/MYqEA2vWz/J790LboINC47oQfuKJBmOhvi2mjaZPIgcF0zQ0TRF+yqPbNeDUUQEIJeaHIIZR873rDyYlX9TZ2SymWgdAS0kIuCrd96dtZdulD9C3N/USwmK2H5PGg6vpOem9s+pJjKdGlx7tDcZpW3MLKI9NtfpbBVUEANGFU97kKReHfI7caSo28a4y9RwkeWS+l/qle9d+gQ1218ERFoeqXyWQ/L/Q5XOWG5/MrZDLmnwEqk5TM6APYxK1CGWdBfyyHGZizoBPNVzyxA2fHTwToe4Y+Ia7HUed0XijJorS6f9CFWs4o2yGgPnhyieCptCKUvL67k0neQmq0NgY/CaoG2dNsXa0+VuKEdZPBaOAG+V/RqJqJMOf+fgSrO75Ava21d1mfK1uM88gJhiI0OFvjYmNANGg9qaLAjBFdVpkAJ562uu++s0l7grflvmDEDba9UESEX9G7CrpI1dfmihwv0sHZeJUWo+JAfvc0Ns4DE8YiLuzrPkidc2L7tvV5YpIzfYj1m+//ls5PHsSBDsqjt04MRv5yQkln3UwO7G2YUlNxn42mzD0sghtk8NTcwnrBoTV4LqSel6ehMqda3lpSV/+oYaoXxM8Mu03R8f6V7mGCzMgg6x32VVh4xGG+suWrqlvG1MEf1TGt8m03Ykun7tlbtFjVRpu10koeeCrQW2t+9wfjkAceCEk4KFSf/BrtF1ZLXhu+f6V0wYGGNbGLCXtlFkJSWAyyHbDJMQbmA85bGEpYehGkGWyjRUUB8t8rDCc93YcTwzYs0QjT/u/jT0CC1hVSAJuwHcLfu5lUdExKhYHojKMs3oD95LhvElCM7ruKC9/kS7A09P5GRAvnp8BFp96naS5qInl0VfMo2d0DYBMrJoE6BcSRwjxPqryXfIiatTJhpwfPLfKWu9Z9A23P7cGCcDOf02zl03kvR2BTFsPzPsF4+CclWuysf/TlEGv5VqsVKts+qpDTUs/plo4Tlddt5K2+hh1cEnNOibRWQ6QI7vWhBvo82SW7tZXqWQz7t+AeeFMP6p+cHIonK7gdkfFRVOjvjMwWhjMJuXxIASksFggboA+sjOSpv8HuSMVvUFDNY0IpaUnlU8nFN5L6cfkqNs5CxVPsWpnBZYESEK4+n1OgDKJetFxbm+hmSPKk35XbkzKe6aeQKmZ+g7HOcW//Mjjx3PfaLRuMsEIL78uqGNhsaldfuELnguep54clFHc9vKdTyf8U5v34YK0xYGa/ZT6ci5mIkPbdy8Tn2qtbIcuBD3f2EzDtGrGJmuk4ml/RspoPgrPl+QdQ9AeDzhQxt4tjNcgUlqjgrL19n5SQDz/w5lCcT9ixVJxrpj9Jz+KVaDKe89mDsoc/zpntGvVZfF5fyc1J/7a8fr5QRsCPRbQan6AWsLea1TCJRLxuovUsMWnZR9Tt9a+kJ42WQmsCZyIWrb47RGcis2lLotm0hp7bKBGdmDmCeo1Ly0TSnaLj9p5tAC4MDjKC0kALHBCwb1olK2k/bkDvQ8VfvzV7Iy0vna/4lD+YMnIRvn76F5uSk4zHO0G4yORfsVpH8NKisEDmk8f6xITIVmvG2Z84CYR75fHi5B/NltK9AKmePJyoJUkD72KkjQb3gEbDwv3xCME+KrzHjaRMdqCiq8pAEKoZ0F9uCKHO3J+M2YuZoIlXoBEdEmQcLYwRpZ1YznxEt3dgkmi3oRaqqU5GvnIcgta0D2/oYEBYTJyv3jdvwfAdLOLKfPcDwdonNU7fUQl3HkFlo6mcHYP0BjOgEks60tht3EBdNuetTXazDjYr6nXHH0PuHRkuuI4UbCysxakvlTUlO8OZU9RaIdIC+kUl4Sy6YNBFfRZ/CYhIMq37HY0HCOz8aY2B3F79ItN55/MDegZRLMOg3c76Ev94JkBKhu6dDy2HC3NyUvDpmCGs02nTOGK7ya08siR6GeOfE4teHC/6IHPwtq6Jmeew1wPgr/h3k56/UxhXSH7hgpLScRsH24cpb5oY9JrRnfFXAbCND1qKW99uo4YpRhLsO6n8ygJ4bN0f2hodWDIPdpaWG1lajy9RwN7ScYVhkmNMpGpRdK6PbDs4aDBks2A6sB4OhJppYLUhTTOcRbXShJMn4J0lKZJVC3EtA4Vg+P+zKL0quK4lEFhAdPor/XQ29LGY17JkIUNQkkNen7S28qD68/fPXddwQGQfO//7n/tR/grmc73YedLvcrO0I51isI+hSGi6bfbCug2J/u0Pr6zvC3iWu7RwBl/wgNxP2wtTYdxooH7gCxtrf/MrMrQzJFnxvT+/jM/fsJ2ifrC+UipAaVQsuYZR2ETdvSgjxv+DlmB3xAVaohzzZ4xlstjQE3HmLrVRujg+LSmv2njazmXEQbx9GuacQJ4K1Tczsx4BgA3ocwj3Hd/4zVqWqRxd/cyFQjjr7y3AR0y5qIxlZS6BHYvQUz1IrlFVqZ7cMamwHkuSP4iRHwZbpdE6sQnJluDczH/K79Q6CLqzS1gUwho9qEY3My6trcrGs9VNU2ywhgc+cmNaDH6096A9ZD7qstmk0ycHgnrusbuLlc/e3NQabWgdYpXOuMtBpmssgejDR1HtILJkn1dHpcQSYPT/WlpVvxdDtkFyeO0zMgONZSNT4Ghfn7TM1T/hnE7bp2wI4ZSip/ru3vxIlYrqjqUTimHRVzIXe2P4cjrnSBHe74fQ/JSVTHQU9ZnEkHTzcA2RA+o2mgO9fJccgnrQVudobPSNHPcMw23Y7SNoWT7khbDsWVLaoY0N0+pF/LvZTK9jDCmkbga8qd9voLEeNh7iYxiNoj5Uwhx3FmgELPYpSS4XL55KuoxeyV/WDtMvnAz5p0B7YFTyYlZGPAOkjZCkBKxcudTykCw1yAFYGqPrDDAiEiovlM/q80QIYnJCA99Rw5DdXnYQCH/VAlTq4tb9wg4DXo1y0iChuMrz/ZEfBMIWCSjSJF/5B8naGNayt/fUbciI7Oyt8rAMwZ0ylyDoWEBha8t5TiutHP2IYLIKuhF2d/uMh9amvrE0XntOrakbN72vihoee+8mOyWbj6J77uQtcgfu1VJn3i9GJ3vuEqZ/e7iMZYaAAT6oUpiFvTkk5SDKbRJEmOurVrjBTPRpbA9XpREkl/BPzfFj6HCTeHcOPJAMcZ7/6M92EsEPdUn6V3r+7/Z0ExbGaVNANxz0jULdeBuvA1M1C4pgcGqyCVt6wko0d7ANbCICudwfKv2ngtkVWflskIdOytUDxrQumqjO0l33dqCtvQWYiaCNWq0XLJbIk0/q5Ioq+xUpCBcBcXpHtkeK7hu4pnvctlpM3Oyq8evlQspcgUxePLGWgsVqo6FEqoWmWN5Bkks6IK0dKIb4aDvw1f5VCT1k1kRcxMU9tUDuxtbmf8z4aE7eLSHqWXi/IL48DU1RP/8IoZ/+dmlBZyxxDXUImX/okZualp+uKSQ1zKO2Ik3gzYEL20SM51U4ggVrsZehw8jj1XI4OPKU3hq21eoKM0O",""
-        ].join("");
-        document.getElementById("generatedPhoto").src = "gewaechshaus-code-84471-mit-box.png";
-      </script>
-      <svg style="display:none" viewBox="0 0 1000 560" role="img" aria-labelledby="sceneTitle sceneDesc" xmlns="http://www.w3.org/2000/svg">
-        <title id="sceneTitle">Winterliches Gewächshaus</title>
-        <desc id="sceneDesc">Im Vordergrund wachsen verschiedene Gemüse. Rechts unten steht eine kleine verschlossene Kiste, die angeklickt werden kann.</desc>
-        <defs>
-          <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b9d1cf"/><stop offset="1" stop-color="#e4e6d9"/></linearGradient>
-          <linearGradient id="soil" x2="0" y2="1"><stop stop-color="#654a34"/><stop offset="1" stop-color="#3f3429"/></linearGradient>
-          <linearGradient id="boxMetal" x2="0" y2="1"><stop stop-color="#66735b"/><stop offset="1" stop-color="#313e32"/></linearGradient>
-          <filter id="soft"><feGaussianBlur stdDeviation="8"/></filter>
-          <filter id="shadow"><feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#182018" flood-opacity=".35"/></filter>
-          <g id="leaf"><path d="M0 0 C8 -16 25 -15 29 -3 C22 8 8 10 0 0Z" fill="#557d4b"/><path d="M2 0 Q15 -3 26 -5" fill="none" stroke="#9ab26e" stroke-width="1.5"/></g>
-          <g id="tomato"><circle r="15" fill="#bd5540"/><path d="M-7 -13L0 -18L7 -13L3 -11L0 -13L-3 -10Z" fill="#4d713e"/><path d="M0 -16L1 -21" stroke="#4d713e" stroke-width="2"/></g>
-          <g id="pumpkin"><path d="M0 -18 C-15 -19 -20 -6 -17 7 C-14 20 14 20 18 7 C21 -7 14 -19 0 -18Z" fill="#cf8a3d" stroke="#a96730" stroke-width="1.5"/><path d="M0 -17 Q-5 0 0 17M0 -17 Q7 0 0 17" fill="none" stroke="#efa95a" stroke-width="2"/><path d="M0 -18Q2 -25 7 -24" fill="none" stroke="#526a39" stroke-width="3"/>
-          <g id="eggplant"><path d="M-17 1 C-15 -10 3 -14 15 -7 C25 -1 19 14 5 17 C-8 20 -20 12 -17 1Z" fill="#68456f"/><path d="M-12 -7L-19 -13L-7 -11L-3 -18L3 -10L13 -12L7 -5" fill="#66804b" stroke="#455f39" stroke-width="2"/></g>
-          <g id="pepper"><path d="M-11 -12 C-3 -19 5 -14 10 -13 C18 -10 17 2 11 11 C6 19 -7 20 -12 10 C-17 1 -18 -6 -11 -12Z" fill="#d5b44a"/><path d="M0 -14Q1 -20 5 -22" fill="none" stroke="#4d7041" stroke-width="3"/></g>
-          <g id="chili"><path d="M-22 -4 C-5 -14 10 -7 19 -15 C20 -3 14 10 2 15 C-8 19 -20 10 -22 -4Z" fill="#ad4739"/><path d="M17 -13Q23 -17 27 -14" fill="none" stroke="#4c6d3e" stroke-width="3"/></g>
-        </defs>
-        <rect width="1000" height="560" fill="url(#sky)"/>
-        <g opacity=".55" fill="#f4f4e8" filter="url(#soft)"><circle cx="120" cy="150" r="58"/><circle cx="780" cy="95" r="70"/><circle cx="530" cy="185" r="52"/></g>
-        <g stroke="#6b8176" stroke-width="9" opacity=".75" fill="none">
-          <path d="M40 0V330M280 0V330M520 0V330M760 0V330M960 0V330"/>
-          <path d="M0 20L500 320L1000 20M0 170L500 430L1000 170"/>
-        </g>
-        <path d="M0 335 Q250 300 500 337 T1000 330V560H0Z" fill="#52614b"/>
-        <path d="M0 390 Q250 360 510 391 T1000 380V560H0Z" fill="url(#soil)"/>
-        <path d="M0 382Q250 350 510 383T1000 373" fill="none" stroke="#927452" stroke-width="8"/>
-        <g opacity=".9" stroke="#344e35" stroke-width="5" fill="none">
-          <path d="M100 388Q100 295 130 260M165 388Q155 310 195 278M250 388Q250 280 230 250"/>
-          <path d="M290 390Q320 300 340 260M370 390Q370 300 400 270"/>
-          <path d="M445 390Q445 290 470 250M510 390Q520 300 535 255"/>
-          <path d="M570 390Q580 290 600 255M645 390Q645 285 670 250"/>
-          <path d="M700 390Q700 300 720 270M760 390Q760 300 780 250"/>
-        </g>
-        <g><use href="#leaf" x="112" y="300"/><use href="#leaf" x="145" y="286" transform="rotate(40 145 286)"/><use href="#leaf" x="186" y="309" transform="rotate(-35 186 309)"/><use href="#leaf" x="225" y="285" transform="rotate(25 225 285)"/><use href="#leaf" x="88" y="340" transform="rotate(-20 88 340)"/></g>
-        <g><use href="#leaf" x="305" y="320"/><use href="#leaf" x="355" y="285" transform="rotate(32 355 285)"/><use href="#leaf" x="405" y="320" transform="rotate(-25 405 320)"/><use href="#leaf" x="330" y="350" transform="rotate(-10 330 350)"/></g>
-        <g><use href="#leaf" x="455" y="305"/><use href="#leaf" x="500" y="275" transform="rotate(28 500 275)"/><use href="#leaf" x="535" y="325" transform="rotate(-25 535 325)"/></g>
-        <g><use href="#leaf" x="580" y="300"/><use href="#leaf" x="620" y="276" transform="rotate(35 620 276)"/><use href="#leaf" x="665" y="308" transform="rotate(-32 665 308)"/><use href="#leaf" x="600" y="343" transform="rotate(-18 600 343)"/></g>
-        <g><use href="#leaf" x="715" y="316"/><use href="#leaf" x="756" y="280" transform="rotate(25 756 280)"/><use href="#leaf" x="785" y="326" transform="rotate(-25 785 326)"/></g>
-        <!-- 8 ripe tomatoes and 2 unripe green tomatoes -->
-        <g><use href="#tomato" x="112" y="336"/><use href="#tomato" x="151" y="323"/><use href="#tomato" x="192" y="344"/><use href="#tomato" x="130" y="365"/><use href="#tomato" x="177" y="371"/><use href="#tomato" x="220" y="333"/><use href="#tomato" x="96" y="354"/><use href="#tomato" x="231" y="367"/><circle cx="101" cy="365" r="10" fill="#6e8e4a"/><circle cx="205" cy="302" r="9" fill="#78954c"/></g>
-        <!-- 4 ripe pumpkins and 2 unripe green pumpkins -->
-        <g><use href="#pumpkin" x="303" y="367"/><use href="#pumpkin" x="347" y="355"/><use href="#pumpkin" x="390" y="373"/><use href="#pumpkin" x="430" y="357"/><ellipse cx="321" cy="331" rx="10" ry="8" fill="#7b9250"/><ellipse cx="414" cy="321" rx="9" ry="7" fill="#879850"/></g>
-        <!-- 4 ripe eggplants and 2 unripe pale green eggplants -->
-        <g><use href="#eggplant" x="466" y="363"/><use href="#eggplant" x="513" y="344"/><use href="#eggplant" x="548" y="375"/><use href="#eggplant" x="560" y="331"/><ellipse cx="449" cy="321" rx="12" ry="7" fill="#91a06a"/><ellipse cx="518" cy="294" rx="11" ry="7" fill="#8b9b66"/></g>
-        <!-- 7 ripe yellow peppers and 3 unripe green peppers -->
-        <g><use href="#pepper" x="582" y="357"/><use href="#pepper" x="610" y="380"/><use href="#pepper" x="635" y="348"/><use href="#pepper" x="660" y="374"/><use href="#pepper" x="687" y="349"/><use href="#pepper" x="602" y="324"/><use href="#pepper" x="646" y="315"/><path d="M570 327Q580 318 587 328Q590 338 579 341Q568 338 570 327Z" fill="#69834d"/><path d="M700 365Q710 355 718 366Q719 377 707 378Q698 375 700 365Z" fill="#68804a"/><path d="M673 293Q681 286 689 294Q690 304 680 306Q671 302 673 293Z" fill="#718d4d"/></g>
-        <!-- 1 ripe red chili and 2 unripe green chilis -->
-        <g><use href="#chili" x="750" y="365"/><path d="M725 329Q741 320 752 311Q756 324 746 333Q735 338 725 329Z" fill="#6f8b49"/><path d="M773 319Q788 309 797 302Q800 316 790 324Q780 328 773 319Z" fill="#698347"/></g>
-        <g filter="url(#shadow)">
-          <path d="M824 395L949 385L973 405L846 418Z" fill="#8d7957"/>
-          <path d="M846 418L973 405V488L846 502Z" fill="url(#boxMetal)" stroke="#26352b" stroke-width="3"/>
-          <path d="M824 395L846 418V502L824 478Z" fill="#465644" stroke="#26352b" stroke-width="3"/>
-          <path d="M836 408L960 397" stroke="#d0b779" stroke-width="4"/>
-          <rect x="885" y="438" width="42" height="30" rx="5" fill="#b7a16d" stroke="#4a4937" stroke-width="3"/>
-          <rect x="894" y="444" width="24" height="17" rx="4" fill="#29372c"/>
-          <circle cx="900" cy="452" r="2" fill="#e6d4a0"/><circle cx="906" cy="452" r="2" fill="#e6d4a0"/><circle cx="912" cy="452" r="2" fill="#e6d4a0"/>
-        </g>
-        <path d="M0 505Q250 492 500 509T1000 498V560H0Z" fill="#26352d" opacity=".65"/>
-      </svg>
-      <button class="box-hit" id="boxButton" type="button" aria-label="Verschlossene Kiste öffnen"></button>
-      <span class="tap-hint"></span>
-    </section>
-    <div class="scene-caption"><span></span><span></span></div>
-  </main>
+<div class="terminal">
+    <h2>Welcher Ort ist gesucht? Der Prager ...</h2>
+    <p> Bitte Antwort eingeben:</p>
+    <input type="text" id="codeEingabe" placeholder="Antwort hier eintippen...">
+    <br>
+    <button onclick="pruefeCode()">Antwort pr&uuml;fen</button>
+    
+    <p id="fehlerMeldung"></p>
 
-  <div class="backdrop" id="backdrop" hidden>
-    <section class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogDesc">
-      <button class="close" id="closeButton" type="button" aria-label="Schließen">×</button>
-      <svg class="box-large" viewBox="0 0 120 90" aria-hidden="true">
-        <path d="M13 25L97 18L111 29L27 37Z" fill="#9a8056"/>
-        <path d="M27 37L111 29V76L27 84Z" fill="#53644d" stroke="#2d3d31" stroke-width="3"/>
-        <path d="M13 25L27 37V84L13 72Z" fill="#3e5142" stroke="#2d3d31" stroke-width="3"/>
-        <rect x="57" y="48" width="28" height="22" rx="4" fill="#c4ad78"/>
-        <rect x="63" y="53" width="16" height="11" rx="3" fill="#26352a"/>
-        <circle cx="67" cy="58" r="1.5" fill="#f2dfaa"/><circle cx="72" cy="58" r="1.5" fill="#f2dfaa"/><circle cx="77" cy="58" r="1.5" fill="#f2dfaa"/>
-      </svg>
-      <h2 id="dialogTitle">Die Box ist verschlossen</h2>
-      <p id="dialogDesc">Gib den fünfstelligen Code ein.</p>
-      <form id="codeForm" novalidate>
-        <label for="codeInput">Zahlencode</label>
-        <input id="codeInput" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="5" pattern="{5}" placeholder="•••••" aria-describedby="feedback" required>
-        <button class="submit" type="submit">Code prüfen</button>
-      </form>
-      <p id="feedback" aria-live="polite"></p>
-    </section>
-  </div>
+    <!-- GEHEIMER BEREICH BEI RICHTIGEM CODE -->
+    <div id="geheimBereich">
+        <h3> Korrekt!! <h3>
+        <p>
+            Begib dich zum Flughafen Prag. Dort bekommst du die nächsten Infos.
+        </p>
+    </div>
+</div>
 
-  <script>
-    (() => {
-      const correctCode = "84471";
-      const backdrop = document.getElementById("backdrop");
-      const dialog = document.getElementById("dialog");
-      const openButton = document.getElementById("boxButton");
-      const closeButton = document.getElementById("closeButton");
-      const input = document.getElementById("codeInput");
-      const form = document.getElementById("codeForm");
-      const feedback = document.getElementById("feedback");
-      const title = document.getElementById("dialogTitle");
-      const desc = document.getElementById("dialogDesc");
-      let previousFocus = null;
-      let unlocked = false;
+<!-- UNSICHTBARES FORMULAR FÃR STATIC.APP -->
+<form id="staticMeldeFormular" static-form style="display: none;">
+    <input type="text" name="Status" id="formStatus">
+    <input type="text" name="Eingegebener_Code" id="formCode">
+</form>
 
-      function openBox() {
-        previousFocus = document.activeElement;
-        backdrop.hidden = false;
-        feedback.textContent = "";
-        feedback.className = "";
-        window.setTimeout(() => input.focus(), 30);
-      }
-      function closeBox() {
-        backdrop.hidden = true;
-        if (previousFocus) previousFocus.focus();
-      }
-      openButton.addEventListener("click", openBox);
-      closeButton.addEventListener("click", closeBox);
-      backdrop.addEventListener("click", (event) => {
-        if (event.target === backdrop) closeBox();
-      });
-      document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && !backdrop.hidden) closeBox();
-      });
-      input.addEventListener("input", () => {
-        input.value = input.value.replace(/\D/g, "").slice(0, 5);
-      });
-      form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        const entered = input.value.trim();
-        if (entered === correctCode) {
-          unlocked = true;
-          dialog.classList.add("unlocked");
-          title.textContent = "Kiste geöffnet";
-          desc.textContent = "Der Code stimmt.";
-          feedback.textContent = "Richtiger Code! Der nächste Hinweis folgt morgen.";
-          feedback.className = "success";
-          input.disabled = true;
-          form.querySelector("button[type='submit']").disabled = true;
-          form.querySelector("button[type='submit']").textContent = "Geöffnet";
+<script>
+    let bereitsGemeldet = false;
+
+    function pruefeCode() {
+        // HIER DEINEN GEHEIMEN CODE EINTRAGEN:
+        const richtigerCode = "Flughafen";
+        
+        const eingabe = document.getElementById("codeEingabe").value.trim();
+        const fehlerMeldung = document.getElementById("fehlerMeldung");
+        const geheimBereich = document.getElementById("geheimBereich");
+
+        if (eingabe.toUpperCase() === richtigerCode.toUpperCase()) {
+            fehlerMeldung.textContent = "";
+            geheimBereich.style.display = "block";
+
+            // Sendet die Meldung einmalig an dein Static.app-Dashboard
+            if (!bereitsGemeldet) {
+                bereitsGemeldet = true;
+                document.getElementById("formStatus").value = "Raetsel geloest!";
+                document.getElementById("formCode").value = eingabe;
+                
+                const formular = document.getElementById("staticMeldeFormular");
+                const formDaten = new FormData(formular);
+
+                fetch(window.location.href, {
+                    method: "POST",
+                    body: formDaten
+                }).catch(() => {});
+            }
         } else {
-          feedback.textContent = "Der Code stimmt nicht. ";
-          feedback.className = "error";
-          input.select();
+            geheimBereich.style.display = "none";
+            fehlerMeldung.textContent = "Falsch";
         }
-      });
-    })();
-  </script>
+    }
+</script>
+
 </body>
 </html>
