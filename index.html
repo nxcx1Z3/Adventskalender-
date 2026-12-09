@@ -97,7 +97,7 @@
 <body>
 
 <div class="terminal">
-    <h2>Wo gehts hin? </h2>
+    <h2>Code </h2>
     <p> Bitte Antwort eingeben:</p>
     <input type="text" id="codeEingabe" placeholder="Antwort hier eintippen...">
     <br>
@@ -109,7 +109,7 @@
     <div id="geheimBereich">
         <h3> Korrekt!! <h3>
         <p>
-            Steige in den Flieger nach Manchester. Dort wird ein Bus auf dich warten und dich zum nächsten Ort bringen!
+            Merke dir den Code!
         </p>
     </div>
 </div>
@@ -125,7 +125,7 @@
 
     function pruefeCode() {
         // HIER DEINEN GEHEIMEN CODE EINTRAGEN:
-        const richtigerCode = "Manchester";
+        const richtigerCode = "1435";
         
         const eingabe = document.getElementById("codeEingabe").value.trim();
         const fehlerMeldung = document.getElementById("fehlerMeldung");
