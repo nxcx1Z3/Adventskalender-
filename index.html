@@ -97,7 +97,7 @@
 <body>
 
 <div class="terminal">
-    <h2>Welcher Ort wird gesucht? Clitheroe ... </h2>
+    <h2> ... </h2>
     <p> Bitte Antwort eingeben:</p>
     <input type="text" id="codeEingabe" placeholder="Antwort hier eintippen...">
     <br>
@@ -109,7 +109,7 @@
     <div id="geheimBereich">
         <h3> Korrekt!! <h3>
         <p>
-            
+            Du hast einen geheimen Raum gefunden. Halte nun ausschau nach einer Kiste.
         </p>
     </div>
 </div>
@@ -125,7 +125,7 @@
 
     function pruefeCode() {
         // HIER DEINEN GEHEIMEN CODE EINTRAGEN:
-        const richtigerCode = "Castle";
+        const richtigerCode = "2764";
         
         const eingabe = document.getElementById("codeEingabe").value.trim();
         const fehlerMeldung = document.getElementById("fehlerMeldung");
