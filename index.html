@@ -97,7 +97,7 @@
 <body>
 
 <div class="terminal">
-    <h2> Wohin geht der Zug? </h2>
+    <h2> Wo solltest du dich verstecken? </h2>
     <p> Bitte Antwort eingeben:</p>
     <input type="text" id="codeEingabe" placeholder="Antwort hier eintippen...">
     <br>
@@ -109,7 +109,7 @@
     <div id="geheimBereich">
         <h3> Korrekt!! <h3>
         <p>
-            Steig in den Zug nach Inverness!
+            Versteck dich im Gepäckwagen, um dem Schaffner zu entkommen!
         </p>
     </div>
 </div>
@@ -125,7 +125,7 @@
 
     function pruefeCode() {
         // HIER DEINEN GEHEIMEN CODE EINTRAGEN:
-        const richtigerCode = "Inverness";
+        const richtigerCode = "Gepäckwagen";
         
         const eingabe = document.getElementById("codeEingabe").value.trim();
         const fehlerMeldung = document.getElementById("fehlerMeldung");
