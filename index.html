@@ -97,7 +97,7 @@
 <body>
 
 <div class="terminal">
-    <h2> Wo solltest du dich nicht verstecken? </h2>
+    <h2> Welcher Ort ist gesucht? </h2>
     <p> Bitte Antwort eingeben:</p>
     <input type="text" id="codeEingabe" placeholder="Antwort hier eintippen...">
     <br>
@@ -109,7 +109,7 @@
     <div id="geheimBereich">
         <h3> Korrekt!! <h3>
         <p>
-            Versteck dich auf gar keinen Fall im Speiswagen, sonst wirst du entdeckt!
+            Geh nun zum Inverness Castle!
         </p>
     </div>
 </div>
@@ -125,7 +125,7 @@
 
     function pruefeCode() {
         // HIER DEINEN GEHEIMEN CODE EINTRAGEN:
-        const richtigerCode = "Speisewagen";
+        const richtigerCode = "Inverness Castle";
         
         const eingabe = document.getElementById("codeEingabe").value.trim();
         const fehlerMeldung = document.getElementById("fehlerMeldung");
